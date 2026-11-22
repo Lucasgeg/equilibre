@@ -1,6 +1,5 @@
 import { useEffect, useReducer, useState } from "react";
 import { initialExpenses, initialGroups } from "./data";
-import { formatEUR } from "./lib/format";
 import { ExpenseForm } from "./components/ExpenseForm";
 import type { Expense } from "./types";
 import { ExpenseList } from "./components/ExpenseList";
@@ -8,8 +7,11 @@ import { NewMemberForm } from "./components/NewMemberForm";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { expensesReducer } from "./state/expensesReducer";
 import { loadExpenses, saveExpenses } from "./state/expenseStorage";
+import { useCurrency } from "./context/CurrencyContext";
+import { CurrencySelect } from "./components/CurrencySelect";
 
 export const App = () => {
+  const { formatAmount } = useCurrency();
   const [expenses, dispatch] = useReducer(
     expensesReducer,
     initialExpenses,
@@ -84,6 +86,7 @@ export const App = () => {
 
   return (
     <main className="app">
+      <CurrencySelect />
       <select
         name="groupId"
         value={groupId}
@@ -118,7 +121,7 @@ export const App = () => {
       />
       <p className="summary">
         <span>Reste à régler</span>
-        <strong>{formatEUR(totalNotPaid)}</strong>
+        <strong>{formatAmount(totalNotPaid)}</strong>
       </p>
     </main>
   );

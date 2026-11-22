@@ -1,4 +1,4 @@
-import type { Expense, Group } from "./types";
+import type { Currency, Expense, Group } from "./types";
 
 export const initialExpenses: Expense[] = [
   {
@@ -31,3 +31,13 @@ export const initialGroups: Group[] = [
   { id: "g1", name: "Colocation", members: ["Léa", "Tom"] },
   { id: "g2", name: "Week-end Bretagne", members: ["Léa", "Tom", "Sam"] },
 ];
+
+export const currencies: Currency[] = ["EUR", "USD", "GBP", "CHF", "CAD"];
+
+export const fakeRates: Record<Currency, number> = {
+  EUR: 1,
+  USD: 1.1,
+  CAD: 1.5,
+  CHF: 0.95,
+  GBP: 0.85,
+};
