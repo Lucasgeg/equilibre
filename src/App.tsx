@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { initialExpenses, initialGroups } from "./data";
 import { formatEUR } from "./lib/format";
 import { ExpenseForm } from "./components/ExpenseForm";
@@ -6,11 +6,14 @@ import type { Expense } from "./types";
 import { ExpenseList } from "./components/ExpenseList";
 import { NewMemberForm } from "./components/NewMemberForm";
 import { useLocalStorage } from "./hooks/useLocalStorage";
+import { expensesReducer } from "./state/expensesReducer";
+import { loadExpenses, saveExpenses } from "./state/expenseStorage";
 
 export const App = () => {
-  const [expenses, setExpenses] = useLocalStorage(
-    "equilibre.v1.expenses",
+  const [expenses, dispatch] = useReducer(
+    expensesReducer,
     initialExpenses,
+    loadExpenses,
   );
   const [groups, setGroups] = useLocalStorage(
     "equilibre.v1.groups",
@@ -30,12 +33,15 @@ export const App = () => {
     window.document.title = `${group.name} - Equilibre`;
   }, [group.name]);
 
+  useEffect(() => {
+    saveExpenses(expenses);
+  }, [expenses]);
+
   const saveExpense = (expense: Expense) => {
-    setExpenses((prev) =>
-      prev.some((e) => e.id === expense.id)
-        ? prev.map((e) => (e.id === expense.id ? expense : e))
-        : [...prev, expense],
-    );
+    dispatch({
+      type: "saved",
+      expense: expense,
+    });
     setEditingId(null);
   };
 
@@ -48,7 +54,10 @@ export const App = () => {
   };
 
   const handleDelete = (id: string) => {
-    setExpenses((prev) => prev.filter((e) => e.id !== id));
+    dispatch({
+      type: "deleted",
+      id,
+    });
   };
 
   const handleGroupChange = (groupId: string) => {
@@ -57,9 +66,7 @@ export const App = () => {
   };
 
   const handleToggle = (id: string) => {
-    setExpenses((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, settled: !e.settled } : e)),
-    );
+    dispatch({ type: "toggled", id });
   };
 
   const handleEdit = (id: string) => {
