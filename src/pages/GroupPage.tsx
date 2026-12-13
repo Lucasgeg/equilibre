@@ -6,7 +6,7 @@ import { CurrencySelect } from "../components/CurrencySelect";
 import { NewMemberForm } from "../components/NewMemberForm";
 import { ExpenseForm } from "../components/ExpenseForm";
 import { ExpenseList } from "../components/ExpenseList";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 
 export const GroupPage = () => {
   const { groupId } = useParams();
@@ -82,6 +82,7 @@ export const GroupPage = () => {
           </option>
         ))}
       </select> */}
+      <Link to="/">← Mes groupes</Link>
       <CurrencySelect />
       <NewMemberForm groupId={groupId} members={members} onSave={addMember} />
       <ExpenseForm

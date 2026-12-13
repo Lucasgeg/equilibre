@@ -19,7 +19,7 @@ export const ExpenseForm = ({
 }: ExpenseFormProps) => {
   const initialState = {
     label: initial ? initial.label : "",
-    paidBy: initial ? initial.paidBy : members[0],
+    paidBy: initial ? initial.paidBy : "",
     amount: initial ? (initial.amountCents / 100).toString() : "",
   };
 
@@ -31,7 +31,8 @@ export const ExpenseForm = ({
   };
   const amountCents = parseAmountToCents(values.amount);
   const labelError = values.label.trim() === "";
-  const isValid = !labelError && amountCents !== null;
+  const paidBy = values.paidBy || members[0];
+  const isValid = !labelError && amountCents !== null && paidBy !== undefined;
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -41,7 +42,7 @@ export const ExpenseForm = ({
       groupId,
       id: initial?.id ?? crypto.randomUUID(),
       label: values.label.trim(),
-      paidBy: values.paidBy,
+      paidBy,
       settled: initial?.settled ?? false,
     });
     setValues(initialState);
@@ -62,7 +63,7 @@ export const ExpenseForm = ({
         onChange={(e) => update("amount", e.target.value)}
       />
       <select
-        value={values.paidBy}
+        value={paidBy ?? ""}
         onChange={(e) => update("paidBy", e.target.value)}
       >
         {members.map((m) => (
