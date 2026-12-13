@@ -1,50 +1,31 @@
-import { useEffect, useState } from "react";
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { fetchRate, HttpError } from "../lib/rates";
 import type { Currency } from "../types";
 
-type RateResponse = {
-  date: string;
-  base: string;
-  quote: string;
-  rate: number;
-};
+const HOUR = 60 * 60 * 1000;
 
 export const useRate = (currency: Currency) => {
-  const [data, setData] = useState<RateResponse | null>(null);
-  const [failed, setFailed] = useState<Currency | null>(null);
+  const isEUR = currency === "EUR";
+  const { data, isLoading, isLoadingError } = useQuery({
+    queryKey: ["rate", "EUR", currency],
+    queryFn: isEUR ? skipToken : ({ signal }) => fetchRate(currency, signal),
+    // Taux de référence : il change au plus quelques fois par jour.
+    staleTime: HOUR,
+    gcTime: 24 * HOUR,
+    // Une erreur 4xx ne se corrigera pas en réessayant.
+    retry: (failureCount, error) => {
+      const isClientError = error instanceof HttpError && error.status < 500;
+      return !isClientError && failureCount < 2;
+    },
+    // Hors ligne : échouer (et l'afficher) plutôt que mettre la requête en pause.
+    networkMode: "always",
+    // Désactivé par défaut avec networkMode "always".
+    refetchOnReconnect: true,
+  });
 
-  useEffect(() => {
-    if (currency === "EUR") return;
-    const controller = new AbortController();
-    const load = async () => {
-      try {
-        const response = await fetch(
-          `https://api.frankfurter.dev/v2/rate/EUR/${currency}`,
-          {
-            signal: controller.signal,
-          },
-        );
-        if (!response.ok) throw new Error(`Erreur ${response.status}`);
-        setData(await response.json());
-        setFailed(null);
-      } catch {
-        if (!controller.signal.aborted) {
-          setFailed(currency);
-        }
-      }
-    };
-    load();
-    return () => controller.abort();
-  }, [currency]);
-
-  if (currency === "EUR")
-    return {
-      rate: 1,
-      loading: false,
-      error: false,
-    };
-
-  const rate = data?.quote === currency ? data.rate : null;
-  const error = failed === currency;
-
-  return { rate, loading: rate === null && !error, error };
+  return {
+    rate: isEUR ? 1 : (data?.rate ?? null),
+    loading: isLoading,
+    error: isLoadingError,
+  };
 };
