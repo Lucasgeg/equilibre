@@ -16,19 +16,19 @@ export const GroupPage = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const { formatAmount } = useCurrency();
 
+  const group = groups.find((g) => g.id === groupId) ?? groups[0];
+
+  useEffect(() => {
+    window.document.title = `${group?.name} - Equilibre`;
+  }, [group?.name]);
+
   if (!groupId) {
     return <>Groupe non trouvé</>;
   }
 
-  const group = groups.find((g) => g.id === groupId) ?? groups[0];
-
   const members = group?.members ?? [];
   const groupExpenses = expenses.filter((e) => e.groupId === groupId);
   const editing = groupExpenses.find((e) => e.id === editingId);
-
-  useEffect(() => {
-    window.document.title = `${group.name} - Equilibre`;
-  }, [group.name]);
 
   const saveExpense = (expense: Expense) => {
     dispatch({
