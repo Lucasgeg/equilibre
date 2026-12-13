@@ -1,0 +1,153 @@
+/*
+ * Thème de Noël 🎄
+ * Pour le retirer : supprimer l'import de "./noel.css" dans main.tsx.
+ */
+
+:root {
+  --text: #5b4a47;
+  --text-h: #2b1a18;
+  --muted: #a08f8b;
+  --bg: #fdf6ee;
+  --surface: #fffdf9;
+  --border: #ecd9cc;
+  --accent: #b3202c;
+  --accent-contrast: #fff;
+  --danger: #8f1d1d;
+  --gold: #d4a017;
+  --pine: #1f6b3a;
+
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #c9b8b4;
+    --text-h: #fdf1ec;
+    --muted: #8d7b77;
+    --bg: #0f1f17;
+    --surface: #162a20;
+    --border: #2f4a3a;
+    --accent: #e0414d;
+    --accent-contrast: #fff;
+    --danger: #ff8a8a;
+    --gold: #f0c24b;
+    --pine: #3fae6a;
+  }
+}
+
+body {
+  background:
+    radial-gradient(circle at 15% 0%, rgb(179 32 44 / 0.08), transparent 45%),
+    radial-gradient(circle at 85% 0%, rgb(31 107 58 / 0.1), transparent 45%),
+    var(--bg);
+  min-height: 100vh;
+}
+
+/* Guirlande en haut de page */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 10px;
+  z-index: 10;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 24px,
+    var(--gold) 24px 48px,
+    var(--pine) 48px 72px,
+    var(--gold) 72px 96px
+  );
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+}
+
+/* Neige */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -100% 0 0 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0.85;
+  background-image:
+    radial-gradient(3px 3px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 90px 80px, #fff 50%, transparent 51%),
+    radial-gradient(4px 4px at 160px 20px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 230px 140px, #fff 50%, transparent 51%),
+    radial-gradient(3px 3px at 300px 60px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 60px 170px, #fff 50%, transparent 51%);
+  background-size: 340px 200px;
+  filter: drop-shadow(0 0 2px rgb(120 150 190 / 0.5));
+  animation: neige 18s linear infinite;
+}
+
+@keyframes neige {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* Titre décoratif au-dessus de l'app */
+.app::before {
+  content: "🎄 Joyeux Noël 🎁";
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  text-shadow: 0 1px 0 var(--gold);
+}
+
+/* Liste des dépenses : bordure dorée + liseré rouge/vert alterné */
+.expense-list {
+  border-color: var(--gold);
+  box-shadow: 0 4px 14px rgb(179 32 44 / 0.08);
+  overflow: hidden;
+}
+
+.expense {
+  border-left: 4px solid var(--accent);
+
+  &:nth-child(even) {
+    border-left-color: var(--pine);
+  }
+}
+
+.expense--settled {
+  border-left-color: var(--muted);
+}
+
+/* Boutons et champs */
+button {
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.15);
+}
+
+.expense__delete {
+  box-shadow: none;
+}
+
+input[type="text"]:focus-visible,
+input:not([type]):focus-visible,
+select:focus-visible {
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px rgb(31 107 58 / 0.2);
+}
+
+input[type="checkbox"] {
+  accent-color: var(--pine);
+}
+
+/* Total à régler */
+.summary strong {
+  color: var(--accent);
+}
+
+.expense-form {
+  border-top: 2px dashed var(--gold);
+}
