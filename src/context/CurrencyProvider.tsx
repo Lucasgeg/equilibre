@@ -11,7 +11,6 @@ type CurrencyProviderProps = {
 export const CurrencyProvider = ({ children }: CurrencyProviderProps) => {
   const [currency, setCurrency] = useState<Currency>("EUR");
   const { error, loading, rate } = useRate(currency);
-  console.log("🚀 ~ CurrencyProvider ~ error:", error);
 
   const formatAmount = (cents: number) => {
     if (rate === null) {

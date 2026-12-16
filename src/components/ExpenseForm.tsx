@@ -61,6 +61,7 @@ export const ExpenseForm = ({
         placeholder="Montant"
         value={values.amount}
         onChange={(e) => update("amount", e.target.value)}
+        aria-label="Montant"
       />
       <select
         value={paidBy ?? ""}
