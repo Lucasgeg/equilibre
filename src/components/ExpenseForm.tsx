@@ -50,7 +50,11 @@ export const ExpenseForm = ({
   };
 
   return (
-    <form className="expense-form" onSubmit={handleSubmit}>
+    <form
+      className="expense-form"
+      aria-label="Nouvelle dépense"
+      onSubmit={handleSubmit}
+    >
       <input
         ref={labelRef}
         placeholder="Libellé"
